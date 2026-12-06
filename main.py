@@ -27,8 +27,13 @@ def main() -> None:
     for _attempt in range(2):
         try:
             os.makedirs("/output", exist_ok=True)
-            with open("/output/entry.txt", "w", encoding="utf-8") as f:
+            # Atomic write: a half-written temp file is never visible as
+            # entry.txt, so the grader can only ever read the full line
+            # or the previous good copy.
+            tmp_path = "/output/.entry.txt.tmp"
+            with open(tmp_path, "w", encoding="utf-8") as f:
                 f.write(LINE)
+            os.replace(tmp_path, "/output/entry.txt")
             with open("/output/entry.txt", encoding="utf-8") as f:
                 if f.read() == LINE:
                     break
